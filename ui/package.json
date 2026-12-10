@@ -10,11 +10,12 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@fixzeo/shared": "*",
+    "@fixzeo/ui-tokens": "*",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "16.5.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "@fixzeo/shared": "*",
-    "@fixzeo/ui-tokens": "*"
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

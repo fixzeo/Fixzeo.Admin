@@ -1,9 +1,29 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#0D0D0D] px-6 text-center">
-      <h1 className="text-5xl font-extrabold tracking-[0.3em] text-white">FIXZEO OPS</h1>
-      <p className="max-w-md text-zinc-400">Staff dashboard - cases, quotes, pros, rate card, payouts.</p>
-      <p className="text-sm text-[#F97316]">Setup complete</p>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[#F5F7FB] px-6 text-center">
+      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#1D3B6F] text-2xl font-black text-white">
+        F
+      </span>
+      <h1 className="text-4xl font-extrabold tracking-tight text-[#0E1A2E]">
+        Fixzeo Ops
+      </h1>
+      <p className="max-w-md text-[#5E6A7E]">
+        Staff dashboard - cases, quotes, pros, rate card, payouts.
+      </p>
+      <Link
+        href="/sos"
+        className="rounded-full bg-[#B3261E] px-6 py-3 font-semibold text-white hover:bg-[#8E1E18]"
+      >
+        SOS: safety alerts
+      </Link>
+      <Link
+        href="/services"
+        className="rounded-full bg-[#1D3B6F] px-6 py-3 font-semibold text-white hover:bg-[#13294B]"
+      >
+        Services: show or hide in the app
+      </Link>
     </main>
   );
 }
