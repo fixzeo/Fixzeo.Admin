@@ -25,6 +25,12 @@ export default function Home() {
         Pros: review and approve
       </Link>
       <Link
+        href="/searches"
+        className="rounded-full bg-[#B3261E] px-6 py-3 font-semibold text-white hover:bg-[#8E1E18]"
+      >
+        Failed searches: no expert accepted
+      </Link>
+      <Link
         href="/multi-day"
         className="rounded-full bg-[#8A6100] px-6 py-3 font-semibold text-white hover:bg-[#6B4B00]"
       >
