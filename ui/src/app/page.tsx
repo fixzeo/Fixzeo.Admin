@@ -19,6 +19,12 @@ export default function Home() {
         SOS: safety alerts
       </Link>
       <Link
+        href="/pros"
+        className="rounded-full bg-[#1B7A43] px-6 py-3 font-semibold text-white hover:bg-[#145C32]"
+      >
+        Pros: review and approve
+      </Link>
+      <Link
         href="/services"
         className="rounded-full bg-[#1D3B6F] px-6 py-3 font-semibold text-white hover:bg-[#13294B]"
       >
