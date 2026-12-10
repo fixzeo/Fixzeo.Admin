@@ -25,6 +25,12 @@ export default function Home() {
         Pros: review and approve
       </Link>
       <Link
+        href="/multi-day"
+        className="rounded-full bg-[#8A6100] px-6 py-3 font-semibold text-white hover:bg-[#6B4B00]"
+      >
+        Multi-day jobs: late visits and handovers
+      </Link>
+      <Link
         href="/services"
         className="rounded-full bg-[#1D3B6F] px-6 py-3 font-semibold text-white hover:bg-[#13294B]"
       >
