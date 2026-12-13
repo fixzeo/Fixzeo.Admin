@@ -6,9 +6,11 @@ Fixzeo staff dashboard: pros, services, SOS, multi-day jobs, searches. The site 
 
 Needs Node 22.13 or later.
 
-The `@fixzeo/*` packages come from GitHub Packages (organisation `fixzeo`). Before `npm install`,
-set the `NPM_TOKEN` environment variable to a GitHub personal access token (classic) with the
-`read:packages` scope. `ui/.npmrc` reads it; CI and EAS builds use a secret with the same name.
+This site uses no `@fixzeo/*` package yet, so `npm install` needs no token. When it first needs one
+(for example `@fixzeo/shared` to show money), add it the way the apps do: copy `ui/.npmrc` from
+`Fixzeo.UI`, set the `NPM_TOKEN` environment variable (a GitHub classic token with `read:packages`),
+run `npm install @fixzeo/<name>`, add the package to `transpilePackages` in `ui/next.config.ts`, and
+give this repo read access in the package's settings (Manage Actions access) so CI can install it.
 Never put the token in a file in this repo.
 
 ```powershell

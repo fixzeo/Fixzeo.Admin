@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['@fixzeo/shared', '@fixzeo/ui-tokens'],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -8,7 +8,6 @@ on:
 # Typecheck, lint and build the staff dashboard.
 permissions:
   contents: read
-  packages: read
 
 jobs:
   check:
@@ -23,10 +22,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: ui/package-lock.json
-      # ui/.npmrc reads NPM_TOKEN; this repo has read access to the @fixzeo packages.
       - run: npm ci
-        env:
-          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
