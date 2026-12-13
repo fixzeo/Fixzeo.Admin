@@ -114,7 +114,7 @@ export function ServicesAdmin() {
           <Notice title="Connect the dashboard to Supabase">
             Create{" "}
             <code className="rounded bg-[#EEF1F6] px-1">
-              Fixzeo.Admin/ui/.env.local
+              ui/.env.local
             </code>{" "}
             with{" "}
             <code className="rounded bg-[#EEF1F6] px-1">
