@@ -99,7 +99,7 @@ export function SosAdmin() {
       <main className="mx-auto max-w-5xl px-6 py-8">
         {!supabase ? (
           <Notice title="Connect the dashboard to Supabase">
-            Add apps/admin/.env.local with the project URL and publishable
+            Add Fixzeo.Admin/ui/.env.local with the project URL and publishable
             key, then restart.
           </Notice>
         ) : !ready ? (

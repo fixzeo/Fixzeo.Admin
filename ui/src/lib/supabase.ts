@@ -6,7 +6,7 @@ const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 let client: SupabaseClient | null = null;
 
 /**
- * Browser Supabase client for the staff dashboard, or null when apps/admin/.env.local is missing.
+ * Browser Supabase client for the staff dashboard, or null when Fixzeo.Admin/ui/.env.local is missing.
  * Uses the publishable key: what staff may change is decided by the database (RLS and staff-only
  * functions), never by this app.
  */
