@@ -381,7 +381,9 @@ function ShopCard({
         <p>
           <b>Deposit:</b> {rupees(shop.deposit_paise)}
         </p>
-        <ValueCap shop={shop} onChanged={onChanged} />
+        {shop.abilities.includes("workshop") ? (
+          <ValueCap shop={shop} onChanged={onChanged} />
+        ) : null}
         <p>
           <b>Visited:</b>{" "}
           {shop.visited_at ? when(shop.visited_at) : "Not visited yet"}
