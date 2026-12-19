@@ -12,6 +12,7 @@ type Trade =
   | "carpentry"
   | "furniture_assembly"
   | "waterproofing"
+  | "appliances"
   | "cleaning";
 
 interface Category {
@@ -41,6 +42,7 @@ const TRADE_ORDER: Trade[] = [
   "carpentry",
   "furniture_assembly",
   "waterproofing",
+  "appliances",
   "cleaning",
 ];
 const TRADE_NAMES: Record<Trade, string> = {
@@ -49,6 +51,7 @@ const TRADE_NAMES: Record<Trade, string> = {
   carpentry: "Carpenter",
   furniture_assembly: "Furniture assembly",
   waterproofing: "Leaks & damp",
+  appliances: "Home appliances",
   cleaning: "Cleaning",
 };
 const KIND: Record<string, { label: string; className: string }> = {

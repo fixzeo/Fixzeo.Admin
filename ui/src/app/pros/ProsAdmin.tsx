@@ -130,6 +130,7 @@ const TRADE_LABEL: Record<string, string> = {
   carpentry: "Carpentry",
   furniture_assembly: "Furniture assembly",
   waterproofing: "Waterproofing",
+  appliances: "Home appliances",
 };
 
 const SERVER_ERRORS: Record<string, string> = {

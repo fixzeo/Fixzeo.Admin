@@ -19,6 +19,8 @@ interface ShopRow {
   phone: string;
   hours: string | null;
   abilities: string[];
+  appliances: string[];
+  address_proof_kind: string | null;
   status: ShopStatus;
   owner_name: string | null;
   licence_note: string | null;
@@ -37,6 +39,26 @@ const STATUS_LABEL: Record<string, string> = {
   rejected: "Rejected",
 };
 
+const APPLIANCES: [string, string][] = [
+  ["grinder", "Grinder"],
+  ["mixer", "Mixer"],
+  ["washing_machine", "Washing machine"],
+  ["fridge", "Fridge"],
+  ["ac", "AC"],
+  ["microwave", "Microwave"],
+  ["geyser", "Geyser"],
+  ["tv", "TV"],
+  ["ro", "RO water purifier"],
+];
+const APPLIANCE_LABEL: Record<string, string> = Object.fromEntries(APPLIANCES);
+const PROOFS: [string, string][] = [
+  ["licence", "Shop licence"],
+  ["rent_agreement", "Rent agreement"],
+  ["electricity_bill", "Electricity bill"],
+  ["other", "Other document"],
+];
+const PROOF_LABEL: Record<string, string> = Object.fromEntries(PROOFS);
+
 const ABILITY_LABEL: Record<string, string> = {
   parts: "Parts counter",
   workshop: "Workshop",
@@ -51,7 +73,7 @@ const FILTERS = [
 type Filter = (typeof FILTERS)[number][0];
 
 const NEEDS_CHECKS =
-  "Needs a visit, a licence note, an owner ID and a deposit before going active.";
+  "Needs a visit, a licence note, an owner ID, an address proof, a deposit (and appliances for a workshop) before going active.";
 const BAD_SHOP =
   "Check the shop details: name, address, 6-digit pincode, 10-digit phone, a map pin and at least one ability.";
 
@@ -219,6 +241,7 @@ function Shops() {
         ))}
       </div>
       {loadError ? <p className="text-sm text-[#B3261E]">{loadError}</p> : null}
+      <ShopLinks />
       {adding ? (
         <ShopForm
           shop={null}
@@ -367,6 +390,18 @@ function ShopCard({
         </p>
         <p>
           <b>Licence:</b> {shop.licence_note ?? "Not recorded"}
+        </p>
+        <p>
+          <b>Address proof:</b>{" "}
+          {shop.address_proof_kind
+            ? (PROOF_LABEL[shop.address_proof_kind] ?? shop.address_proof_kind)
+            : "Not recorded"}
+        </p>
+        <p>
+          <b>Repairs:</b>{" "}
+          {shop.appliances.length
+            ? shop.appliances.map((a) => APPLIANCE_LABEL[a] ?? a).join(", ")
+            : "No appliances"}
         </p>
         <p>
           <b>Map pin:</b>{" "}
@@ -546,6 +581,8 @@ function ShopForm({
     shop ? String(shop.deposit_paise / 100) : "",
   );
   const [visited, setVisited] = useState(shop?.visited_at != null);
+  const [appliances, setAppliances] = useState<string[]>(shop?.appliances ?? []);
+  const [proof, setProof] = useState(shop?.address_proof_kind ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -590,6 +627,8 @@ function ShopForm({
         phone: phone.trim(),
         hours: hours.trim(),
         abilities,
+        appliances: workshop ? appliances : [],
+        address_proof_kind: proof,
         owner_name: ownerName.trim(),
         licence_note: licence.trim(),
         owner_id_last4: idLast4.trim(),
@@ -699,6 +738,42 @@ function ShopForm({
             Workshop
           </label>
         </fieldset>
+        {workshop ? (
+          <fieldset className="flex flex-wrap items-center gap-4 text-sm sm:col-span-2">
+            <legend className="mb-1 font-semibold">Appliances it repairs</legend>
+            {APPLIANCES.map(([code, name]) => (
+              <label key={code} className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={appliances.includes(code)}
+                  onChange={(e) =>
+                    setAppliances(
+                      e.target.checked
+                        ? [...appliances, code]
+                        : appliances.filter((a) => a !== code),
+                    )
+                  }
+                />
+                {name}
+              </label>
+            ))}
+          </fieldset>
+        ) : null}
+        <label className={label}>
+          Address proof seen
+          <select
+            value={proof}
+            onChange={(e) => setProof(e.target.value)}
+            className={input}
+          >
+            <option value="">Not seen yet</option>
+            {PROOFS.map(([code, name]) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className={label}>
           Owner name
           <input
@@ -764,5 +839,174 @@ function ShopForm({
       </div>
       {error ? <p className="mt-2 text-sm text-[#B3261E]">{error}</p> : null}
     </article>
+  );
+}
+
+
+interface LinkRow {
+  id: string;
+  status: "pending" | "approved" | "paused";
+  appliances: string[];
+  note: string | null;
+  requested_at: string;
+  shop_name: string;
+  shop_address: string;
+  shop_status: string;
+  shop_appliances: string[];
+  pro_name: string;
+  pro_phone: string;
+  pro_level: number;
+  pro_appliances: string[];
+}
+
+const LINK_ERRORS: Record<string, string> = {
+  not_found: "Not found, or this account is not staff. Refresh.",
+  invalid_step:
+    "Not possible: the shop must be an active workshop, and pausing needs a reason.",
+  invalid_appliances: "The appliances must be ones the shop repairs.",
+};
+
+/** Experts asking to work with a shop for appliances: staff check and approve, pause or end each link. */
+function ShopLinks() {
+  const supabase = getSupabase()!;
+  const [links, setLinks] = useState<LinkRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [asking, setAsking] = useState<{ id: string; status: "paused" | "removed" } | null>(null);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = useCallback(
+    () =>
+      supabase.rpc("staff_shop_links", { p_status: null }).then(({ data, error: err }) => {
+        if (err) {
+          setError(err.message);
+          return;
+        }
+        setError(null);
+        setLinks(data as LinkRow[]);
+      }),
+    [supabase],
+  );
+  useEffect(() => {
+    load();
+    const timer = window.setInterval(load, 30_000);
+    return () => window.clearInterval(timer);
+  }, [load]);
+
+  async function decide(id: string, status: "approved" | "paused" | "removed", why: string | null) {
+    setBusy(id);
+    setError(null);
+    const { error: err } = await supabase.rpc("staff_decide_link", {
+      p_link_id: id,
+      p_status: status,
+      p_appliances: null,
+      p_note: why,
+    });
+    setBusy(null);
+    if (err) {
+      setError(LINK_ERRORS[err.message] ?? err.message);
+      return;
+    }
+    setAsking(null);
+    setNote("");
+    await load();
+  }
+
+  return (
+    <section className="flex flex-col gap-3 rounded-3xl border border-[#E3E8EF] bg-white p-5">
+      <h2 className="text-xl font-extrabold">Appliance links: experts and shops</h2>
+      <p className="text-sm text-[#5E6A7E]">
+        An expert gets appliance jobs only after a link to an active workshop is approved here, for appliances both
+        repair.
+      </p>
+      {error ? <p className="text-sm text-[#B3261E]">{error}</p> : null}
+      {links === null ? (
+        <p className="text-[#5E6A7E]">Loading…</p>
+      ) : links.length === 0 ? (
+        <p className="text-[#5E6A7E]">No links yet.</p>
+      ) : (
+        links.map((l) => (
+          <article key={l.id} className="rounded-2xl border border-[#E3E8EF] p-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="rounded-full bg-[#EEF2F8] px-3 py-1 text-xs font-bold uppercase">
+                {l.status === "pending" ? "Waiting" : l.status === "approved" ? "Linked" : "Paused"}
+              </span>
+              <b>{l.pro_name}</b>
+              <span className="text-sm text-[#5E6A7E]">
+                level {l.pro_level} · {l.pro_phone}
+              </span>
+              <span className="ml-auto text-sm text-[#5E6A7E]">Asked {when(l.requested_at)}</span>
+            </div>
+            <p className="mt-2 text-sm">
+              <b>Shop:</b> {l.shop_name}, {l.shop_address} ({l.shop_status})
+            </p>
+            <p className="text-sm">
+              <b>For:</b> {l.appliances.map((a) => APPLIANCE_LABEL[a] ?? a).join(", ")}
+            </p>
+            {l.note ? <p className="text-sm text-[#5E6A7E]">Note: {l.note}</p> : null}
+            {asking?.id === l.id ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <input
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Reason (the expert sees it)"
+                  className="min-w-64 flex-1 rounded-xl border border-[#E3E8EF] px-3 py-2 text-sm"
+                />
+                <button
+                  type="button"
+                  disabled={busy === l.id || note.trim() === ""}
+                  onClick={() => decide(l.id, asking.status, note.trim())}
+                  className="rounded-full bg-[#B3261E] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
+                >
+                  {asking.status === "paused" ? "Confirm pause" : "Confirm end link"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAsking(null)}
+                  className="rounded-full border border-[#E3E8EF] px-4 py-2 text-sm font-semibold"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {l.status !== "approved" ? (
+                  <button
+                    type="button"
+                    disabled={busy === l.id}
+                    onClick={() => decide(l.id, "approved", null)}
+                    className="rounded-full bg-[#1B7A43] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
+                  >
+                    Approve
+                  </button>
+                ) : null}
+                {l.status === "approved" ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAsking({ id: l.id, status: "paused" });
+                      setNote("");
+                    }}
+                    className="rounded-full border border-[#E3E8EF] px-4 py-2 text-sm font-semibold hover:bg-[#EEF2F8]"
+                  >
+                    Pause
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAsking({ id: l.id, status: "removed" });
+                    setNote("");
+                  }}
+                  className="rounded-full border border-[#E3E8EF] px-4 py-2 text-sm font-semibold hover:bg-[#EEF2F8]"
+                >
+                  End link
+                </button>
+              </div>
+            )}
+          </article>
+        ))
+      )}
+    </section>
   );
 }
