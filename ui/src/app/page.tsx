@@ -43,6 +43,12 @@ export default function Home() {
         Claims and cash: warranty follow-up and settlements
       </Link>
       <Link
+        href="/workshop"
+        className="rounded-full bg-[#8A6100] px-6 py-3 font-semibold text-white hover:bg-[#6B4B00]"
+      >
+        Workshop orders: appliances at partner shops
+      </Link>
+      <Link
         href="/shops"
         className="rounded-full bg-[#1D3B6F] px-6 py-3 font-semibold text-white hover:bg-[#13294B]"
       >

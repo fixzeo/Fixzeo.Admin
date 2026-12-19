@@ -24,6 +24,8 @@ interface ClaimRow {
   customer_phone: string | null;
   pro_name: string | null;
   pro_phone: string | null;
+  shop_name: string | null;
+  shop_phone: string | null;
 }
 
 interface CashRow {
@@ -347,6 +349,19 @@ function ClaimCard({
             </a>
           ) : null}
         </p>
+        {claim.shop_name ? (
+          <p>
+            <b>Repaired at:</b> {claim.shop_name}{" "}
+            {claim.shop_phone ? (
+              <a
+                href={`tel:${claim.shop_phone}`}
+                className="font-semibold text-[#1D3B6F] underline"
+              >
+                {claim.shop_phone}
+              </a>
+            ) : null}
+          </p>
+        ) : null}
         <p>
           <b>Work done:</b>{" "}
           {claim.work_done_at ? when(claim.work_done_at) : "Not recorded"}

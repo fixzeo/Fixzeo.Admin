@@ -26,6 +26,7 @@ interface ShopRow {
   licence_note: string | null;
   owner_id_last4: string | null;
   deposit_paise: number;
+  value_cap_paise: number;
   visited_at: string | null;
   note: string | null;
   created_at: string;
@@ -380,6 +381,7 @@ function ShopCard({
         <p>
           <b>Deposit:</b> {rupees(shop.deposit_paise)}
         </p>
+        <ValueCap shop={shop} onChanged={onChanged} />
         <p>
           <b>Visited:</b>{" "}
           {shop.visited_at ? when(shop.visited_at) : "Not visited yet"}
@@ -1008,5 +1010,80 @@ function ShopLinks() {
         ))
       )}
     </section>
+  );
+}
+
+/** How much one appliance can be worth at this shop (rupees). New shops start at 15,000. */
+function ValueCap({
+  shop,
+  onChanged,
+}: {
+  shop: ShopRow;
+  onChanged: () => PromiseLike<void>;
+}) {
+  const supabase = getSupabase()!;
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(String(shop.value_cap_paise / 100));
+  const [error, setError] = useState<string | null>(null);
+
+  async function save() {
+    const rupeesN = Number(value);
+    if (!Number.isFinite(rupeesN) || rupeesN < 1000 || rupeesN > 100000) {
+      setError("Between 1,000 and 1,00,000 rupees.");
+      return;
+    }
+    const { error: err } = await supabase.rpc("staff_set_shop_cap", {
+      p_shop_id: shop.id,
+      p_paise: Math.round(rupeesN * 100),
+    });
+    if (err) {
+      setError(err.message);
+      return;
+    }
+    setError(null);
+    setEditing(false);
+    await onChanged();
+  }
+
+  return (
+    <p>
+      <b>Appliance value cap:</b>{" "}
+      {editing ? (
+        <span className="inline-flex flex-wrap items-center gap-2">
+          <input
+            value={value}
+            onChange={(e) => setValue(e.target.value.replace(/\D/g, ""))}
+            inputMode="numeric"
+            className="w-28 rounded-xl border border-[#E3E8EF] px-3 py-1"
+          />
+          <button
+            type="button"
+            onClick={() => void save()}
+            className="rounded-full bg-[#1D3B6F] px-3 py-1 text-xs font-semibold text-white"
+          >
+            Save
+          </button>
+          <button
+            type="button"
+            onClick={() => setEditing(false)}
+            className="rounded-full border border-[#E3E8EF] px-3 py-1 text-xs"
+          >
+            Cancel
+          </button>
+          {error ? <span className="text-[#B3261E]">{error}</span> : null}
+        </span>
+      ) : (
+        <>
+          {rupees(shop.value_cap_paise)}{" "}
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="text-xs font-semibold text-[#1D3B6F] underline"
+          >
+            Change
+          </button>
+        </>
+      )}
+    </p>
   );
 }
