@@ -52,6 +52,7 @@ const APPLIANCES: [string, string][] = [
   ["ro", "RO water purifier"],
   ["stabiliser", "Stabiliser"],
   ["water_pump", "Water pump"],
+  ["gas_stove", "Gas stove"],
 ];
 const APPLIANCE_LABEL: Record<string, string> = Object.fromEntries(APPLIANCES);
 const PROOFS: [string, string][] = [
