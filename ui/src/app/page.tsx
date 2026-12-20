@@ -55,6 +55,12 @@ export default function Home() {
         Partner shops: register and verify
       </Link>
       <Link
+        href="/materials"
+        className="rounded-full bg-[#8A6100] px-6 py-3 font-semibold text-white hover:bg-[#6B4B00]"
+      >
+        Materials: blocked jobs, local purchases, products
+      </Link>
+      <Link
         href="/services"
         className="rounded-full bg-[#1D3B6F] px-6 py-3 font-semibold text-white hover:bg-[#13294B]"
       >
