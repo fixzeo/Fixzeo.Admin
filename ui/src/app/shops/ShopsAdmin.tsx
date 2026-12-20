@@ -1026,7 +1026,7 @@ const PART_ERRORS: Record<string, string> = {
 };
 
 /** Materials a shop asked to add: staff approve (optionally with a Hindi name), reject with a reason, or merge into an existing part. */
-function MaterialReview() {
+export function MaterialReview() {
   const supabase = getSupabase()!;
   const [rows, setRows] = useState<ProposalRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -1485,6 +1485,7 @@ interface DisputeRow {
   qty_issued: number;
   qty_return_sent: number;
   qty_return_received: number;
+  source?: string;
 }
 
 const DISPUTE_ERRORS: Record<string, string> = {
@@ -1510,7 +1511,7 @@ function MaterialDisputes() {
           return;
         }
         setError(null);
-        setRows(data as DisputeRow[]);
+        setRows((data as DisputeRow[]).filter((d) => d.source !== "local"));
       }),
     [supabase],
   );
